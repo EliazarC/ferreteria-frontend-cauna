@@ -1,0 +1,81 @@
+<div class="page-heading">
+  <div>
+    <h1>Catálogo de productos</h1>
+    <p class="muted">Consulta el inventario y actualiza los datos de tus productos.</p>
+  </div>
+  <a class="button button-primary" routerLink="/productos/nuevo">Nuevo producto</a>
+</div>
+
+<section class="panel" aria-label="Productos del inventario">
+  <div class="toolbar">
+    <label class="filter" for="filtro-categoria">
+      <span>Categoría</span>
+      <select #categoria id="filtro-categoria" (change)="filtrar(categoria.value)"
+              [disabled]="opciones().cargando || !!opciones().error">
+        <option value="">Todas las categorías</option>
+        @for (opcion of opciones().datos; track opcion.id) {
+          <option [value]="opcion.id">{{ opcion.nombre }}</option>
+        }
+      </select>
+    </label>
+    @if (!catalogo().cargando && !catalogo().error) {
+      <p class="muted result-count" aria-live="polite">
+        {{ catalogo().datos.length }} {{ catalogo().datos.length === 1 ? 'producto' : 'productos' }}
+      </p>
+    }
+  </div>
+
+  @if (opciones().error) {
+    <p class="inline-error" role="alert">{{ opciones().error }}</p>
+  }
+
+  @if (catalogo().cargando) {
+    <p class="panel-message" role="status">Cargando productos…</p>
+  } @else if (catalogo().error) {
+    <div class="panel-message" role="alert">
+      <p>{{ catalogo().error }}</p>
+      <button class="button button-secondary" type="button" (click)="reintentar()">Reintentar</button>
+    </div>
+  } @else if (catalogo().datos.length === 0) {
+    <p class="panel-message">No hay productos en esta categoría.</p>
+  } @else {
+    <div class="table-scroll" role="region" aria-label="Tabla de productos" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Categoría</th>
+            <th scope="col">Unidad</th>
+            <th scope="col" class="number">Precio</th>
+            <th scope="col" class="number">Stock</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (producto of catalogo().datos; track producto.id) {
+            <tr [class.stock-bajo]="producto.stock < 10">
+              <td class="product-code">{{ producto.codigo }}</td>
+              <th scope="row">{{ producto.nombre }}</th>
+              <td>{{ producto.categoriaNombre }}</td>
+              <td>{{ producto.unidad }}</td>
+              <td class="number">{{ producto.precio | currency:'PEN':'symbol-narrow':'1.2-2' }}</td>
+              <td class="number">
+                {{ producto.stock }}
+                @if (producto.stock < 10) {
+                  <span class="stock-label" title="Menos de 10 unidades">Bajo</span>
+                }
+              </td>
+              <td><span [class.inactive]="!producto.activo">{{ producto.activo ? 'Activo' : 'Inactivo' }}</span></td>
+              <td>
+                <a class="table-link" [routerLink]="['/productos', producto.id, 'editar']"
+                   [attr.aria-label]="'Editar ' + producto.nombre">Editar</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
