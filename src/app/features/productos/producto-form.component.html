@@ -1,0 +1,74 @@
+<div class="form-page">
+  <a class="back-link" routerLink="/productos">← Volver a productos</a>
+  <div class="page-heading">
+    <h1>{{ editando() ? 'Editar producto' : 'Nuevo producto' }}</h1>
+  </div>
+
+  @if (cargando()) {
+    <section class="panel form-panel" role="status">Cargando formulario…</section>
+  } @else if (errorCarga()) {
+    <section class="panel form-panel error-text" role="alert">{{ errorCarga() }}</section>
+  } @else {
+    <form class="panel form-panel" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      @if (aviso()) {
+        <p class="form-alert" role="alert">{{ aviso() }}</p>
+      }
+      <fieldset class="form-grid" [disabled]="guardando()">
+        <div class="field">
+          <label for="codigo">Código</label>
+          <input id="codigo" type="text" formControlName="codigo" (input)="limpiarError('codigo')"
+                 [attr.aria-invalid]="!!mensajeCampo('codigo')" aria-describedby="error-codigo" required>
+          <span class="field-error" id="error-codigo">{{ mensajeCampo('codigo') }}</span>
+        </div>
+        <div class="field">
+          <label for="categoria">Categoría</label>
+          <select id="categoria" formControlName="categoriaId" (change)="limpiarError('categoriaId')"
+                  [attr.aria-invalid]="!!mensajeCampo('categoriaId')" aria-describedby="error-categoria" required>
+            <option [ngValue]="null">Selecciona una categoría</option>
+            @for (categoria of opciones(); track categoria.id) {
+              <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+            }
+          </select>
+          <span class="field-error" id="error-categoria">{{ mensajeCampo('categoriaId') }}</span>
+        </div>
+        <div class="field field-wide">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" type="text" formControlName="nombre" (input)="limpiarError('nombre')"
+                 [attr.aria-invalid]="!!mensajeCampo('nombre')" aria-describedby="error-nombre" required>
+          <span class="field-error" id="error-nombre">{{ mensajeCampo('nombre') }}</span>
+        </div>
+        <div class="field">
+          <label for="unidad">Unidad</label>
+          <select id="unidad" formControlName="unidad" (change)="limpiarError('unidad')"
+                  [attr.aria-invalid]="!!mensajeCampo('unidad')" aria-describedby="error-unidad" required>
+            <option [ngValue]="null">Selecciona una unidad</option>
+            @for (unidad of unidades; track unidad) {
+              <option [ngValue]="unidad">{{ unidad }}</option>
+            }
+          </select>
+          <span class="field-error" id="error-unidad">{{ mensajeCampo('unidad') }}</span>
+        </div>
+        <div class="field">
+          <label for="precio">Precio (S/)</label>
+          <input id="precio" type="number" min="0.01" step="0.01" formControlName="precio"
+                 (input)="limpiarError('precio')" [attr.aria-invalid]="!!mensajeCampo('precio')"
+                 aria-describedby="error-precio" required>
+          <span class="field-error" id="error-precio">{{ mensajeCampo('precio') }}</span>
+        </div>
+        <div class="field">
+          <label for="stock">Stock</label>
+          <input id="stock" type="number" min="0" step="1" formControlName="stock"
+                 (input)="limpiarError('stock')" [attr.aria-invalid]="!!mensajeCampo('stock')"
+                 aria-describedby="error-stock" required>
+          <span class="field-error" id="error-stock">{{ mensajeCampo('stock') }}</span>
+        </div>
+      </fieldset>
+      <div class="form-actions">
+        <a class="button button-secondary" routerLink="/productos">Cancelar</a>
+        <button class="button button-primary" type="submit" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>
