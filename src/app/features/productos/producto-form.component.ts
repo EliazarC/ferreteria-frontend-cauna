@@ -50,6 +50,7 @@ export class ProductoFormComponent {
     codigo: this.fb.nonNullable.control('', [textoObligatorio, Validators.maxLength(15)]),
     nombre: this.fb.nonNullable.control('', [textoObligatorio, Validators.maxLength(100)]),
     unidad: this.fb.control<Unidad | null>(null, Validators.required),
+    descripcion: this.fb.nonNullable.control('', [textoObligatorio, Validators.maxLength(100)]),
     precio: this.fb.control<number | null>(null, [
       Validators.required, Validators.min(0.01), Validators.max(99_999_999.99), precioDecimal,
     ]),
@@ -110,12 +111,12 @@ export class ProductoFormComponent {
       return;
     }
 
-    const { codigo, nombre, unidad, precio, stock, categoriaId } = this.form.getRawValue();
+    const { codigo, nombre, unidad, precio, stock, descripcion, categoriaId } = this.form.getRawValue();
     if (unidad === null || precio === null || stock === null || categoriaId === null) {
       return;
     }
     const datos: ProductoRequest = {
-      codigo: codigo.trim(), nombre: nombre.trim(), unidad, precio, stock, categoriaId,
+      codigo: codigo.trim(), nombre: nombre.trim(), unidad, precio, stock, descripcion:descripcion.trim(),  categoriaId,
     };
     const id = this.id();
     const operacion = id === null ? this.productos.registrar(datos) : this.productos.editar(id, datos);

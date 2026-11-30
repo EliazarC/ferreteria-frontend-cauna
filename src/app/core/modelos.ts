@@ -13,6 +13,7 @@ export interface ProductoRequest {
   precio: number;
   stock: number;
   categoriaId: number;
+  descripcion: string;
 }
 
 export interface Producto extends ProductoRequest {

@@ -62,6 +62,12 @@
                  aria-describedby="error-stock" required>
           <span class="field-error" id="error-stock">{{ mensajeCampo('stock') }}</span>
         </div>
+        <div class="field field-wide">
+          <label for="nombre">Descripcion</label>
+          <input id="descripcion" type="text" formControlName="descripcion" (input)="limpiarError('descripcion')"
+                 [attr.aria-invalid]="!!mensajeCampo('descripcion')" aria-describedby="error-descripcion" required>
+          <span class="field-error" id="error-descripcion">{{ mensajeCampo('descripcion') }}</span>
+        </div>
       </fieldset>
       <div class="form-actions">
         <a class="button button-secondary" routerLink="/productos">Cancelar</a>
